@@ -1,5 +1,6 @@
 import React, {
   ElementType,
+  KeyboardEvent,
   useEffect,
   useEffectEvent,
   useId,
@@ -158,7 +159,12 @@ const FilterPanelSection = ({
               <span
                 className="p-filter-panel-section__counter"
                 onClick={showAllChips}
-                onKeyPress={showAllChips}
+                onKeyDown={(e: KeyboardEvent<HTMLSpanElement>) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    showAllChips();
+                  }
+                }}
                 tabIndex={0}
                 role="button"
                 aria-label={`Show ${overflowCounter} more ${

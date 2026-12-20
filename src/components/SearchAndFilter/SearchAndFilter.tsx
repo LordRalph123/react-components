@@ -164,13 +164,9 @@ const SearchAndFilter = ({
         setSearchBoxExpanded(false);
       }
     };
-    document.addEventListener("click", (e) => {
-      hideOverflowChips(e);
-    });
+    document.addEventListener("click", hideOverflowChips);
     return () => {
-      document.removeEventListener("click", (e) => {
-        hideOverflowChips(e);
-      });
+      document.removeEventListener("click", hideOverflowChips);
     };
   }, []);
 
@@ -318,7 +314,12 @@ const SearchAndFilter = ({
           <span
             className="p-search-and-filter__selected-count"
             onClick={() => setSearchBoxExpanded(true)}
-            onKeyDown={() => setSearchBoxExpanded(true)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                setSearchBoxExpanded(true);
+              }
+            }}
             role="button"
             tabIndex={0}
             aria-label={`Show ${overflowSearchTermCounter} more ${

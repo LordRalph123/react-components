@@ -224,4 +224,29 @@ describe("Filter panel section", () => {
     ).toBeInTheDocument();
     expect(screen.queryByText("Regions")).not.toBeInTheDocument();
   });
+
+  it("expands overflow chips only on Enter or Space key", async () => {
+    mockChipLayout(40, 100);
+    render(
+      <FilterPanelSection
+        searchData={[]}
+        searchTerm=""
+        toggleSelected={jest.fn()}
+        data={manyChipsData}
+        sectionHidden={false}
+      />,
+    );
+
+    const counter = screen.getByRole("button", { name: /Show \d+ more chips/ });
+    const chipsContainer = document.querySelector(
+      ".p-filter-panel-section__chips",
+    );
+
+    counter.focus();
+    await userEvent.keyboard("{Escape}");
+    expect(chipsContainer).toHaveAttribute("data-expanded", "false");
+
+    await userEvent.keyboard(" ");
+    expect(chipsContainer).toHaveAttribute("data-expanded", "true");
+  });
 });

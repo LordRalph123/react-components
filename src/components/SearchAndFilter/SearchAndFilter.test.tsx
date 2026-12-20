@@ -470,4 +470,71 @@ describe("Search and filter", () => {
       }).tagName,
     ).toBe("P");
   });
+
+  it("expands overflow chips only on Enter or Space key", async () => {
+    Object.defineProperty(HTMLElement.prototype, "offsetHeight", {
+      configurable: true,
+      value: 40,
+    });
+    Object.defineProperty(HTMLElement.prototype, "offsetTop", {
+      configurable: true,
+      value: 100,
+    });
+    const returnSearchData = jest.fn();
+    render(
+      <SearchAndFilter
+        filterPanelData={sampleData}
+        returnSearchData={returnSearchData}
+      />,
+    );
+    await userEvent.click(
+      screen.getByRole("searchbox", { name: Label.SearchAndFilter }),
+    );
+    await userEvent.click(screen.getByRole("button", { name: "us-east1" }));
+
+    const counter = screen.getByRole("button", { name: "Show 1 more filter" });
+    const container = document.querySelector(
+      ".p-search-and-filter__search-container",
+    );
+
+    // Click outside to collapse the expanded search box first
+    await userEvent.click(document.body);
+    expect(container).toHaveAttribute("data-expanded", "false");
+
+    counter.focus();
+    await userEvent.keyboard("{Escape}");
+    expect(container).toHaveAttribute("data-expanded", "false");
+
+    await userEvent.keyboard("{Enter}");
+    expect(container).toHaveAttribute("data-expanded", "true");
+  });
+
+  it("removes document click listeners on unmount", () => {
+    const addSpy = jest.spyOn(document, "addEventListener");
+    const removeSpy = jest.spyOn(document, "removeEventListener");
+
+    const { unmount } = render(
+      <SearchAndFilter
+        filterPanelData={sampleData}
+        returnSearchData={jest.fn()}
+      />,
+    );
+
+    const addedClickHandlers = addSpy.mock.calls
+      .filter(([event]) => event === "click")
+      .map(([, handler]) => handler);
+
+    unmount();
+
+    const removedClickHandlers = removeSpy.mock.calls
+      .filter(([event]) => event === "click")
+      .map(([, handler]) => handler);
+
+    addedClickHandlers.forEach((handler) => {
+      expect(removedClickHandlers).toContain(handler);
+    });
+
+    addSpy.mockRestore();
+    removeSpy.mockRestore();
+  });
 });
