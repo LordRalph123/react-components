@@ -470,4 +470,30 @@ describe("Search and filter", () => {
       }).tagName,
     ).toBe("P");
   });
+
+  it("toggles filter chips once when activated with Enter or Space", async () => {
+    const returnSearchData = jest.fn();
+    render(
+      <SearchAndFilter
+        filterPanelData={sampleData}
+        returnSearchData={returnSearchData}
+      />,
+    );
+
+    await userEvent.click(
+      screen.getByRole("searchbox", { name: Label.SearchAndFilter }),
+    );
+
+    const googleChip = screen.getByRole("button", { name: "Google" });
+    googleChip.focus();
+    await userEvent.keyboard("{Enter}");
+
+    expect(googleChip).toHaveAttribute("aria-pressed", "true");
+    expect(returnSearchData).toHaveBeenLastCalledWith([{ value: "Google" }]);
+
+    await userEvent.keyboard(" ");
+
+    expect(googleChip).toHaveAttribute("aria-pressed", "false");
+    expect(returnSearchData).toHaveBeenLastCalledWith([]);
+  });
 });
