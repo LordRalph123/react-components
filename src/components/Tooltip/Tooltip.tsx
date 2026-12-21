@@ -287,7 +287,7 @@ const Tooltip = ({
     autoAdjust && followMouse,
   );
 
-  const handleKeyPress = useCallback(
+  const handleKeyDown = useCallback(
     (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         cancelableClosePortal();
@@ -297,11 +297,14 @@ const Tooltip = ({
   );
 
   useEffect(() => {
-    window.addEventListener("keypress", handleKeyPress);
+    if (!isOpen) {
+      return undefined;
+    }
+    window.addEventListener("keydown", handleKeyDown);
     return () => {
-      window.removeEventListener("keypress", handleKeyPress);
+      window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [handleKeyPress]);
+  }, [isOpen, handleKeyDown]);
 
   const handleBlur = (e: FocusEvent | MouseEvent) => {
     // do not close if the focus is within the tooltip wrapper

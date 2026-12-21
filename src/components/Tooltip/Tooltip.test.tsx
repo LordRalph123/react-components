@@ -312,6 +312,65 @@ describe("Tooltip", () => {
     expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
   });
 
+  it("dismisses the tooltip when Escape is pressed", async () => {
+    render(
+      <Tooltip message="tooltip text">
+        <button>open the tooltip</button>
+      </Tooltip>,
+    );
+
+    await act(async () => {
+      await userEventWithTimers.hover(
+        screen.getByRole("button", { name: "open the tooltip" }),
+      );
+      jest.runAllTimers();
+    });
+
+    expect(screen.getByRole("tooltip")).toBeVisible();
+
+    await act(async () => {
+      await userEventWithTimers.keyboard("{Escape}");
+    });
+
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+  });
+
+  it("only attaches window keydown listener while the tooltip is open", async () => {
+    const addSpy = jest.spyOn(window, "addEventListener");
+    const removeSpy = jest.spyOn(window, "removeEventListener");
+
+    render(
+      <Tooltip message="tooltip text">
+        <button>open the tooltip</button>
+      </Tooltip>,
+    );
+
+    expect(
+      addSpy.mock.calls.filter(([event]) => event === "keydown"),
+    ).toHaveLength(0);
+
+    await act(async () => {
+      await userEventWithTimers.tab();
+    });
+
+    const addedKeydownHandlers = addSpy.mock.calls
+      .filter(([event]) => event === "keydown")
+      .map(([, handler]) => handler);
+    expect(addedKeydownHandlers).toHaveLength(1);
+
+    await act(async () => {
+      await userEventWithTimers.keyboard("{Escape}");
+    });
+
+    const removedKeydownHandlers = removeSpy.mock.calls
+      .filter(([event]) => event === "keydown")
+      .map(([, handler]) => handler);
+    expect(removedKeydownHandlers).toContain(addedKeydownHandlers[0]);
+
+    addSpy.mockRestore();
+    removeSpy.mockRestore();
+  });
+
   describe("adjustForWindow", () => {
     const generateFits = (overrides = {}) => {
       const fits = {
